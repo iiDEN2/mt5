@@ -7,10 +7,10 @@
 <title>Binance Market Analyzer</title>
 <script src="https://unpkg.com/lightweight-charts@4.2.2/dist/lightweight-charts.standalone.production.js"></script>
 <style>
-:root {
-  --bg:#f4f6f9; --panel:#fff; --border:#dce2e9;
-  --text:#202833; --muted:#778391; --green:#159b68;
-  --red:#df4d55; --blue:#2878d0; --orange:#ef922d;
+:root{
+  --bg:#f4f6f9;--panel:#fff;--border:#dce2e9;
+  --text:#202833;--muted:#778391;
+  --green:#159b68;--red:#df4d55;
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
@@ -18,32 +18,31 @@ header{background:#fff;border-bottom:1px solid var(--border);padding:14px 16px}
 h2{font-size:19px;margin:0 0 5px}
 .sub{font-size:12px;color:var(--muted)}
 main{max-width:1200px;margin:auto;padding:12px}
-.panel{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:12px}
+.panel{background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:12px}
 .controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
 label{font-size:12px;color:var(--muted);display:block;margin-bottom:5px}
 select,input,button{font:inherit}
 select,input{width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;background:#fff;color:var(--text)}
 button{padding:10px 13px;border:1px solid var(--border);background:#fff;border-radius:8px;cursor:pointer;color:var(--text)}
 button.active{background:#e8f3ff;border-color:#6ba6e6;color:#1766b3}
-button:disabled{opacity:.5}
-.market-row,.time-row,.coin-row{display:flex;gap:7px;flex-wrap:wrap}
-.market-row button{flex:1}
 .status{font-size:12px;color:var(--muted);margin-top:9px}
 .status.ok{color:var(--green)}
 .status.error{color:var(--red)}
+.market-row,.coin-row{display:flex;gap:7px;flex-wrap:wrap}
+.market-row button{flex:1}
 .chart-title{font-weight:bold;font-size:14px;margin-bottom:8px}
 .chart{height:310px;width:100%;direction:ltr}
 .indicator-chart{height:145px;width:100%;direction:ltr}
 .coin-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
 .coin{border:1px solid var(--border);border-radius:9px;padding:9px;background:#fff;min-width:0}
 .coin strong{font-size:13px}
-.coin small{display:block;color:var(--muted);font-size:11px;margin-top:5px;line-height:1.5}
+.coin small{display:block;color:var(--muted);font-size:11px;margin-top:5px;line-height:1.6}
 .coin.good{border-color:#8ccbb1}
 .coin.bad{border-color:#e8b2b5}
 .tag{display:inline-block;font-size:10px;padding:3px 6px;border-radius:5px;margin-top:5px;background:#edf1f5}
 .tag.good{background:#e6f6ef;color:#13764f}
 .tag.bad{background:#fff0f0;color:#bd3d45}
-.note{font-size:12px;color:var(--muted);line-height:1.7}
+.note{font-size:12px;color:var(--muted);line-height:1.8}
 .metric{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin-top:9px}
 .metric b{color:var(--text)}
 @media(max-width:650px){
@@ -60,193 +59,265 @@ button:disabled{opacity:.5}
 </header>
 
 <main>
-  <section class="panel">
-    <div class="market-row">
-      <button id="spotBtn" class="active">Spot</button>
-      <button id="futuresBtn">Futures USDT-M</button>
-    </div>
-    <div class="controls" style="margin-top:12px">
-      <div>
-        <label>العملة</label>
-        <select id="symbolSelect"><option value="BTCUSDT">BTCUSDT</option></select>
-      </div>
-      <div>
-        <label>الفريم</label>
-        <select id="intervalSelect">
-          <option value="1m">1 دقيقة</option>
-          <option value="5m" selected>5 دقائق</option>
-          <option value="15m">15 دقيقة</option>
-          <option value="30m">30 دقيقة</option>
-          <option value="1h">ساعة</option>
-          <option value="4h">4 ساعات</option>
-          <option value="1d">يومي</option>
-        </select>
-      </div>
-      <div>
-        <label>رصيدك USDT</label>
-        <input id="balanceInput" type="number" min="0" step="0.01" value="5">
-      </div>
-      <div>
-        <label>الرافعة (لحساب تقديري فقط)</label>
-        <select id="leverageSelect">
-          <option value="1">1x</option>
-          <option value="2">2x</option>
-          <option value="3">3x</option>
-          <option value="5">5x</option>
-          <option value="10">10x</option>
-          <option value="20">20x</option>
-        </select>
-      </div>
-    </div>
-    <div class="status" id="connectionStatus">جاري الاتصال بـ Binance...</div>
-    <div class="metric">
-      <span>السعر الحالي: <b id="currentPrice">—</b></span>
-      <span>السوق: <b id="marketName">Spot</b></span>
-    </div>
-  </section>
+<section class="panel">
+  <div class="market-row">
+    <button id="spotBtn" class="active">Spot</button>
+    <button id="futuresBtn">Futures USDT-M</button>
+  </div>
 
-  <section class="panel">
-    <div class="chart-title">العملات المناسبة لرصيدك</div>
-    <div class="note">
-      يتم فحص الحد الأدنى من قواعد Binance لكل سوق. النتيجة تقديرية؛ قد تؤثر الرسوم وخطوة الكمية والهامش المتاح على قبول الطلب.
+  <div class="controls" style="margin-top:12px">
+    <div>
+      <label>العملة</label>
+      <select id="symbolSelect"></select>
     </div>
-    <div id="coinList" class="coin-list">
-      <div class="coin">جاري تحميل قواعد العملات...</div>
+    <div>
+      <label>الفريم</label>
+      <select id="intervalSelect">
+        <option value="1m">1 دقيقة</option>
+        <option value="5m" selected>5 دقائق</option>
+        <option value="15m">15 دقيقة</option>
+        <option value="30m">30 دقيقة</option>
+        <option value="1h">ساعة</option>
+        <option value="4h">4 ساعات</option>
+        <option value="1d">يومي</option>
+      </select>
     </div>
-    <div class="status" id="rulesStatus"></div>
-  </section>
-
-  <section class="panel">
-    <div class="chart-title">الشارت الرئيسي</div>
-    <div class="chart" id="mainChart"></div>
-    <div class="note">EMA 14 أخضر — EMA 50 أحمر — ZigZag أزرق للقمم وأحمر للقيعان.</div>
-  </section>
-
-  <section class="panel">
-    <div class="chart-title">RSI — نافذة المؤشر</div>
-    <div class="indicator-chart" id="rsiChart"></div>
-    <div class="note">RSI 14 محسوب لكنه مخفي. الخط الأحمر هو SMA 2 على سعر الإغلاق (Apply to Close)، ويُعرض على مقياس مستقل.</div>
-  </section>
-
-  <section class="panel">
-    <div class="chart-title">Stochastic — نافذة المؤشر</div>
-    <div class="indicator-chart" id="stochChart"></div>
-    <div class="note">خطا %K و%D محسوبان لكن مخفيان. الخط الأسود هو EMA 10 على سعر الإغلاق (Apply to Close)، على مقياس مستقل.</div>
-  </section>
-
-  <section class="panel">
-    <div class="chart-title">معلومات مهمة</div>
-    <div class="note">
-      • Spot: الحد الأدنى هنا هو قيمة الطلب بالـ USDT، وليس عدد العملات.<br>
-      • Futures: الحد الأدنى لقيمة العقد (Notional) يختلف عن الهامش المطلوب (Margin).<br>
-      • الهامش التقديري = الحد الأدنى لقيمة العقد ÷ الرافعة المختارة، ولا يشمل الرسوم أو هامش الصيانة.<br>
-      • الرافعة تضاعف الأرباح والخسائر، وقد تؤدي إلى تصفية الصفقة.<br>
-      • لا توجد أوامر شراء أو بيع حقيقية في هذا الموقع.
+    <div>
+      <label>رصيدك USDT</label>
+      <input id="balanceInput" type="number" min="0" step="0.01" value="5">
     </div>
-  </section>
+    <div>
+      <label>الرافعة التقديرية</label>
+      <select id="leverageSelect">
+        <option value="1">1x</option>
+        <option value="2">2x</option>
+        <option value="3">3x</option>
+        <option value="5">5x</option>
+        <option value="10">10x</option>
+        <option value="20">20x</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="status" id="connectionStatus">جاري الاتصال بـ Binance...</div>
+  <div class="metric">
+    <span>السعر الحالي: <b id="currentPrice">—</b></span>
+    <span>السوق: <b id="marketName">Spot</b></span>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="chart-title">العملات المناسبة لرصيدك</div>
+  <div class="note">
+    يتم فحص الحد الأدنى من قواعد Binance لكل سوق. النتيجة تقديرية وقد تؤثر الرسوم وخطوة الكمية والهامش المتاح على قبول الطلب.
+  </div>
+  <div id="coinList" class="coin-list">
+    <div class="coin">جاري تحميل قواعد العملات...</div>
+  </div>
+  <div class="status" id="rulesStatus"></div>
+</section>
+
+<section class="panel">
+  <div class="chart-title">الشارت الرئيسي</div>
+  <div class="chart" id="mainChart"></div>
+  <div class="note">EMA 14 أخضر — EMA 50 أحمر — ZigZag أزرق للقمم وأحمر للقيعان.</div>
+</section>
+
+<section class="panel">
+  <div class="chart-title">RSI — نافذة المؤشر</div>
+  <div class="indicator-chart" id="rsiChart"></div>
+  <div class="note">
+    RSI 14 محسوب لكنه مخفي. الخط الأحمر هو SMA 2 على سعر الإغلاق (Apply to Close)، ويُعرض على مقياس مستقل.
+  </div>
+</section>
+
+<section class="panel">
+  <div class="chart-title">Stochastic — نافذة المؤشر</div>
+  <div class="indicator-chart" id="stochChart"></div>
+  <div class="note">
+    خطا %K و%D محسوبان لكن مخفيان. الخط الأسود هو EMA 10 على سعر الإغلاق (Apply to Close)، على مقياس مستقل.
+  </div>
+</section>
+
+<section class="panel">
+  <div class="chart-title">معلومات مهمة</div>
+  <div class="note">
+    • Spot: الحد الأدنى هو قيمة الطلب بالـ USDT، وليس عدد العملات.<br>
+    • Futures: الحد الأدنى لقيمة العقد (Notional) يختلف عن الهامش المطلوب (Margin).<br>
+    • الهامش التقديري = الحد الأدنى لقيمة العقد ÷ الرافعة المختارة، ولا يشمل الرسوم أو هامش الصيانة.<br>
+    • الرافعة تضاعف الأرباح والخسائر وقد تؤدي إلى التصفية.<br>
+    • الموقع للتحليل فقط ولا ينفذ صفقات حقيقية.
+  </div>
+</section>
 </main>
 
 <script>
-const FAVORITES = ["BTCUSDT","XRPUSDT","ADAUSDT","DOGEUSDT","TRXUSDT","XLMUSDT"];
-const $ = id => document.getElementById(id);
+const FAVORITES=["BTCUSDT","XRPUSDT","ADAUSDT","DOGEUSDT","TRXUSDT","XLMUSDT"];
+const $=id=>document.getElementById(id);
 
-let market = "spot";
-let symbol = "BTCUSDT";
-let interval = "5m";
-let candles = [];
-let ws = null;
-let tickSize = 0.00000001;
-let rules = {spot:{},futures:{}};
-let syncing = false;
-let followLatest = true;
+let market="spot";
+let symbol="BTCUSDT";
+let interval="5m";
+let candles=[];
+let ws=null;
+let tickSize=0.00000001;
+let rules={spot:{},futures:{}};
 
-const chartOptions = {
-  layout:{background:{color:"#ffffff"},textColor:"#596574"},
-  grid:{vertLines:{color:"#edf0f4"},horzLines:{color:"#edf0f4"}},
+let syncing=false;
+let followLatest=true;
+let firstLoad=true;
+
+const chartOptions={
+  layout:{
+    background:{color:"#ffffff"},
+    textColor:"#596574"
+  },
+  grid:{
+    vertLines:{color:"#edf0f4"},
+    horzLines:{color:"#edf0f4"}
+  },
   rightPriceScale:{borderColor:"#dce2e9"},
   timeScale:{
-    borderColor:"#dce2e9",timeVisible:true,secondsVisible:false,
-    rightOffset:12,fixLeftEdge:false,fixRightEdge:false,
+    borderColor:"#dce2e9",
+    timeVisible:true,
+    secondsVisible:false,
+    rightOffset:12,
+    fixLeftEdge:false,
+    fixRightEdge:false,
     shiftVisibleRangeOnNewBar:false
   },
   crosshair:{mode:0},
-  handleScroll:{mouseWheel:true,pressedMouseMove:true,horzTouchDrag:true,vertTouchDrag:false},
-  handleScale:{mouseWheel:true,pinch:true,axisPressedMouseMove:true}
+  handleScroll:{
+    mouseWheel:true,
+    pressedMouseMove:true,
+    horzTouchDrag:true,
+    vertTouchDrag:false
+  },
+  handleScale:{
+    mouseWheel:true,
+    pinch:true,
+    axisPressedMouseMove:true
+  }
 };
 
-const mainChart = LightweightCharts.createChart($("mainChart"),chartOptions);
-const rsiChart = LightweightCharts.createChart($("rsiChart"),chartOptions);
-const stochChart = LightweightCharts.createChart($("stochChart"),chartOptions);
+const mainChart=LightweightCharts.createChart($("mainChart"),chartOptions);
+const rsiChart=LightweightCharts.createChart($("rsiChart"),chartOptions);
+const stochChart=LightweightCharts.createChart($("stochChart"),chartOptions);
 
-const candlesSeries = mainChart.addCandlestickSeries({
-  upColor:"#16a36b",downColor:"#df4d55",
-  borderUpColor:"#16a36b",borderDownColor:"#df4d55",
-  wickUpColor:"#16a36b",wickDownColor:"#df4d55"
+const candlesSeries=mainChart.addCandlestickSeries({
+  upColor:"#16a36b",
+  downColor:"#df4d55",
+  borderUpColor:"#16a36b",
+  borderDownColor:"#df4d55",
+  wickUpColor:"#16a36b",
+  wickDownColor:"#df4d55"
 });
-const ema14Series = mainChart.addLineSeries({color:"#159b68",lineWidth:2,priceLineVisible:false});
-const ema50Series = mainChart.addLineSeries({color:"#df4d55",lineWidth:2,priceLineVisible:false});
-const zigzagSeries = mainChart.addLineSeries({color:"#2878d0",lineWidth:2,priceLineVisible:false,lastValueVisible:false});
 
-const rsiSmaSeries = rsiChart.addLineSeries({
-  color:"#df4d55",lineWidth:2,priceLineVisible:false,
+const ema14Series=mainChart.addLineSeries({
+  color:"#159b68",lineWidth:2,priceLineVisible:false
+});
+const ema50Series=mainChart.addLineSeries({
+  color:"#df4d55",lineWidth:2,priceLineVisible:false
+});
+const zigzagSeries=mainChart.addLineSeries({
+  color:"#2878d0",lineWidth:2,
+  priceLineVisible:false,lastValueVisible:false
+});
+
+const rsiSmaSeries=rsiChart.addLineSeries({
+  color:"#df4d55",
+  lineWidth:2,
+  priceLineVisible:false,
   priceScaleId:"closeScale"
 });
-const stochEmaSeries = stochChart.addLineSeries({
-  color:"#171717",lineWidth:2,priceLineVisible:false,
+
+const stochEmaSeries=stochChart.addLineSeries({
+  color:"#171717",
+  lineWidth:2,
+  priceLineVisible:false,
   priceScaleId:"closeScale"
 });
 
-rsiChart.priceScale("right").applyOptions({scaleMargins:{top:0.08,bottom:0.08}});
+rsiChart.priceScale("right").applyOptions({
+  scaleMargins:{top:0.08,bottom:0.08}
+});
 rsiChart.priceScale("closeScale").applyOptions({
-  visible:true,scaleMargins:{top:0.15,bottom:0.15},
+  visible:true,
+  scaleMargins:{top:0.15,bottom:0.15},
   borderColor:"#dce2e9"
 });
-stochChart.priceScale("right").applyOptions({scaleMargins:{top:0.08,bottom:0.08}});
+stochChart.priceScale("right").applyOptions({
+  scaleMargins:{top:0.08,bottom:0.08}
+});
 stochChart.priceScale("closeScale").applyOptions({
-  visible:true,scaleMargins:{top:0.15,bottom:0.15},
+  visible:true,
+  scaleMargins:{top:0.15,bottom:0.15},
   borderColor:"#dce2e9"
 });
 
-function addLevel(chart,value,color,label){
-  const s=chart.addLineSeries({
-    color,lineWidth:1,lineStyle:2,
-    priceLineVisible:false,lastValueVisible:true,
+/* مستويات المؤشرات */
+function makeLevelSeries(chart,value,color,label){
+  return chart.addLineSeries({
+    color,
+    lineWidth:1,
+    lineStyle:2,
+    priceScaleId:"right",
+    priceLineVisible:false,
+    lastValueVisible:true,
     title:label
   });
-  s.setData([{time:1,value},{time:4102444800,value}]);
-  return s;
 }
-[90,80,50,20,10].forEach(v=>addLevel(rsiChart,v,"#9bd9a8",String(v)));
-[80,20].forEach(v=>addLevel(stochChart,v,"#222222",v===80?"SELL":"BUY"));
+
+const rsiLevels=[
+  makeLevelSeries(rsiChart,90,"#9bd9a8","90"),
+  makeLevelSeries(rsiChart,80,"#9bd9a8","80"),
+  makeLevelSeries(rsiChart,50,"#9bd9a8","50"),
+  makeLevelSeries(rsiChart,20,"#9bd9a8","20"),
+  makeLevelSeries(rsiChart,10,"#9bd9a8","10")
+];
+
+const stochLevels=[
+  makeLevelSeries(stochChart,80,"#222222","SELL 80"),
+  makeLevelSeries(stochChart,20,"#222222","BUY 20")
+];
+
+/* تنسيق البيانات */
+function fmt(n){
+  if(!Number.isFinite(n))return "—";
+  return n.toLocaleString("en-US",{maximumFractionDigits:8});
+}
 
 function setStatus(message,type=""){
   $("connectionStatus").textContent=message;
   $("connectionStatus").className="status "+type;
 }
-function setRulesStatus(message){$("rulesStatus").textContent=message}
+
 function marketUrl(path){
   return market==="spot"
-    ? "https://api.binance.com/api/v3/"+path
-    : "https://fapi.binance.com/fapi/v1/"+path;
+    ?"https://api.binance.com/api/v3/"+path
+    :"https://fapi.binance.com/fapi/v1/"+path;
 }
+
 function wsUrl(){
   const base=market==="spot"
     ?"wss://stream.binance.com:9443/ws/"
     :"wss://fstream.binance.com/ws/";
   return base+symbol.toLowerCase()+"@kline_"+interval;
 }
-function fmt(n){
-  if(!Number.isFinite(n))return "—";
-  return n.toLocaleString("en-US",{maximumFractionDigits:8});
-}
+
+/* المؤشرات */
 function ema(values,period){
-  const out=[];const k=2/(period+1);let prev=null;
+  const out=[];
+  const k=2/(period+1);
+  let prev=null;
+
   for(const v of values){
     prev=prev===null?v:v*k+prev*(1-k);
     out.push(prev);
   }
   return out;
 }
+
 function sma(values,period){
   return values.map((v,i)=>{
     if(i+1<period)return null;
@@ -255,289 +326,546 @@ function sma(values,period){
     return sum/period;
   });
 }
+
 function calcRSI(values,period=14){
   const out=Array(values.length).fill(null);
   if(values.length<=period)return out;
+
   let gain=0,loss=0;
   for(let i=1;i<=period;i++){
     const d=values[i]-values[i-1];
-    if(d>0)gain+=d;else loss-=d;
+    if(d>0)gain+=d;
+    else loss-=d;
   }
-  let avgGain=gain/period,avgLoss=loss/period;
-  out[period]=avgLoss===0?100:100-(100/(1+avgGain/avgLoss));
+
+  let avgGain=gain/period;
+  let avgLoss=loss/period;
+
+  out[period]=avgLoss===0?100:
+    100-(100/(1+avgGain/avgLoss));
+
   for(let i=period+1;i<values.length;i++){
     const d=values[i]-values[i-1];
     avgGain=(avgGain*(period-1)+Math.max(d,0))/period;
     avgLoss=(avgLoss*(period-1)+Math.max(-d,0))/period;
-    out[i]=avgLoss===0?100:100-(100/(1+avgGain/avgLoss));
+
+    out[i]=avgLoss===0?100:
+      100-(100/(1+avgGain/avgLoss));
   }
   return out;
 }
-function calcStoch(c){
-  // Stochastic 1,1,1: raw %K and %D are calculated but not drawn.
-  return c.map(x=>{
-    const range=x.high-x.low;
-    return range===0?50:((x.close-x.low)/range)*100;
+
+function calcStoch(data){
+  return data.map(c=>{
+    const range=c.high-c.low;
+    return range===0?50:
+      ((c.close-c.low)/range)*100;
   });
 }
+
 function toLine(values){
-  return values.map((v,i)=>v===null?null:{time:candles[i].time,value:v})
+  return values
+    .map((v,i)=>v===null?null:{
+      time:candles[i].time,
+      value:v
+    })
     .filter(Boolean);
 }
+
+/* ZigZag تقريبي */
 function calculateZigZag(data){
-  const depth=2,backstep=2;
+  const depth=2;
+  const backstep=2;
   const deviation=tickSize*5;
   const pivots=[];
+
   for(let i=depth;i<data.length-depth;i++){
-    let high=true,low=true;
+    let high=true;
+    let low=true;
+
     for(let j=i-depth;j<=i+depth;j++){
       if(j===i)continue;
       if(data[j].high>=data[i].high)high=false;
       if(data[j].low<=data[i].low)low=false;
     }
-    if(high)pivots.push({index:i,time:data[i].time,value:data[i].high,type:"H"});
-    if(low)pivots.push({index:i,time:data[i].time,value:data[i].low,type:"L"});
+
+    if(high)pivots.push({
+      index:i,time:data[i].time,
+      value:data[i].high,type:"H"
+    });
+
+    if(low)pivots.push({
+      index:i,time:data[i].time,
+      value:data[i].low,type:"L"
+    });
   }
+
   pivots.sort((a,b)=>a.index-b.index);
   const filtered=[];
+
   for(const p of pivots){
     const last=filtered[filtered.length-1];
-    if(!last){filtered.push(p);continue}
+
+    if(!last){
+      filtered.push(p);
+      continue;
+    }
+
     if(p.type===last.type){
-      const moreExtreme=p.type==="H"?p.value>last.value:p.value<last.value;
+      const moreExtreme=p.type==="H"
+        ?p.value>last.value
+        :p.value<last.value;
+
       if(moreExtreme)filtered[filtered.length-1]=p;
-    }else if(Math.abs(p.value-last.value)>=deviation && p.index-last.index>=backstep){
+    }else if(
+      Math.abs(p.value-last.value)>=deviation &&
+      p.index-last.index>=backstep
+    ){
       filtered.push(p);
     }
   }
-  return filtered.map(p=>({time:p.time,value:p.value}));
+
+  return filtered.map(p=>({
+    time:p.time,value:p.value
+  }));
 }
+
+/* إصلاح مستويات RSI وStochastic:
+   نستخدم توقيت أول وآخر شمعة حقيقيين.
+   لا نستخدم أي وقت وهمي مثل 2100. */
+function updateHorizontalLevels(){
+  if(candles.length<2)return;
+
+  const first=candles[0].time;
+  const last=candles[candles.length-1].time;
+
+  [90,80,50,20,10].forEach((value,index)=>{
+    rsiLevels[index].setData([
+      {time:first,value},
+      {time:last,value}
+    ]);
+  });
+
+  [80,20].forEach((value,index)=>{
+    stochLevels[index].setData([
+      {time:first,value},
+      {time:last,value}
+    ]);
+  });
+}
+
+/* حفظ مكان العرض قبل تحديث البيانات */
+function captureRanges(){
+  return {
+    main:mainChart.timeScale().getVisibleLogicalRange(),
+    rsi:rsiChart.timeScale().getVisibleLogicalRange(),
+    stoch:stochChart.timeScale().getVisibleLogicalRange()
+  };
+}
+
+/* إعادة العرض إلى نفس المكان بعد تحديث البيانات */
+function restoreRanges(ranges){
+  if(!ranges)return;
+
+  syncing=true;
+
+  try{
+    if(ranges.main){
+      mainChart.timeScale().setVisibleLogicalRange(ranges.main);
+    }
+    if(ranges.rsi){
+      rsiChart.timeScale().setVisibleLogicalRange(ranges.rsi);
+    }
+    if(ranges.stoch){
+      stochChart.timeScale().setVisibleLogicalRange(ranges.stoch);
+    }
+  }catch(e){
+    console.warn("Range restore:",e);
+  }
+
+  syncing=false;
+}
+
+/* رسم المؤشرات مع المحافظة على موضع الشارت */
 function renderAll(){
   if(!candles.length)return;
-  const closes=candles.map(x=>x.close);
-  const times=candles.map(x=>x.time);
+
+  const savedRanges=firstLoad?null:captureRanges();
+  const closes=candles.map(c=>c.close);
+
   candlesSeries.setData(candles);
   ema14Series.setData(toLine(ema(closes,14)));
   ema50Series.setData(toLine(ema(closes,50)));
+
   zigzagSeries.setData(calculateZigZag(candles));
 
-  // Keep RSI calculation available without displaying its white line.
+  /* RSI 14 محسوب ومخفي */
   const hiddenRSI=calcRSI(closes,14);
-  const rsiSma=sma(closes,2);
-  rsiSmaSeries.setData(toLine(rsiSma));
 
-  // Keep %K and %D calculations hidden; display EMA10 on close only.
+  /* الخط الأحمر SMA 2 على سعر الإغلاق */
+  const redLine=sma(closes,2);
+  rsiSmaSeries.setData(toLine(redLine));
+
+  /* Stochastic K/D محسوبان ومخفيان */
   const hiddenK=calcStoch(candles);
   const hiddenD=hiddenK.slice();
-  const stochEMA=ema(closes,10);
-  stochEmaSeries.setData(toLine(stochEMA));
 
-  $("currentPrice").textContent=fmt(closes[closes.length-1]);
+  /* الخط الأسود EMA 10 على سعر الإغلاق */
+  const blackLine=ema(closes,10);
+  stochEmaSeries.setData(toLine(blackLine));
+
+  updateHorizontalLevels();
+
+  $("currentPrice").textContent=fmt(
+    closes[closes.length-1]
+  );
+
+  if(firstLoad){
+    mainChart.timeScale().fitContent();
+    firstLoad=false;
+    followLatest=true;
+  }else if(followLatest){
+    mainChart.timeScale().scrollToRealTime();
+  }else{
+    restoreRanges(savedRanges);
+  }
 }
+
+/* مزامنة الشارت والمؤشرات */
 function syncCharts(source){
   if(syncing)return;
+
   const range=source.timeScale().getVisibleLogicalRange();
   if(!range)return;
+
   syncing=true;
-  [mainChart,rsiChart,stochChart].forEach(c=>{
-    if(c!==source)c.timeScale().setVisibleLogicalRange(range);
-  });
+
+  try{
+    [mainChart,rsiChart,stochChart].forEach(chart=>{
+      if(chart!==source){
+        chart.timeScale().setVisibleLogicalRange(range);
+      }
+    });
+  }catch(e){
+    console.warn("Sync:",e);
+  }
+
   syncing=false;
 }
-mainChart.timeScale().subscribeVisibleLogicalRangeChange(()=>syncCharts(mainChart));
-rsiChart.timeScale().subscribeVisibleLogicalRangeChange(()=>syncCharts(rsiChart));
-stochChart.timeScale().subscribeVisibleLogicalRangeChange(()=>syncCharts(stochChart));
 
+mainChart.timeScale().subscribeVisibleLogicalRangeChange(
+  ()=>syncCharts(mainChart)
+);
+rsiChart.timeScale().subscribeVisibleLogicalRangeChange(
+  ()=>syncCharts(rsiChart)
+);
+stochChart.timeScale().subscribeVisibleLogicalRangeChange(
+  ()=>syncCharts(stochChart)
+);
+
+/* نحدد هل المستخدم عند آخر الشموع أو يتصفح الماضي */
+mainChart.timeScale().subscribeVisibleLogicalRangeChange(range=>{
+  if(!range||!candles.length)return;
+  followLatest=range.to>=candles.length-3;
+});
+
+/* تحميل الشموع */
 async function fetchCandles(){
-  if(ws){ws.close();ws=null}
+  if(ws){
+    ws.onclose=null;
+    ws.close();
+    ws=null;
+  }
+
+  firstLoad=true;
+  candles=[];
+
   setStatus("جاري تحميل بيانات "+symbol+"...");
+
   try{
-    const url=marketUrl("klines")+"?symbol="+symbol+"&interval="+interval+"&limit=500";
+    const url=marketUrl("klines")+
+      "?symbol="+symbol+
+      "&interval="+interval+
+      "&limit=1000";
+
     const response=await fetch(url);
     if(!response.ok)throw new Error("تعذر جلب بيانات الشموع");
+
     const raw=await response.json();
+
     candles=raw.map(k=>({
       time:Math.floor(k[0]/1000),
-      open:+k[1],high:+k[2],low:+k[3],close:+k[4]
+      open:+k[1],
+      high:+k[2],
+      low:+k[3],
+      close:+k[4]
     }));
+
     renderAll();
-    mainChart.timeScale().fitContent();
-    followLatest=true;
     connectSocket();
+
     setStatus("متصل — البيانات من Binance","ok");
   }catch(e){
     setStatus("تعذر الاتصال: "+e.message,"error");
   }
 }
+
+/* تحديث مباشر دون تغيير موضع العرض */
 function connectSocket(){
   if(ws)ws.close();
+
   ws=new WebSocket(wsUrl());
+
   ws.onmessage=event=>{
     const msg=JSON.parse(event.data);
     const k=msg.k;
     if(!k)return;
+
     const candle={
       time:Math.floor(k.t/1000),
-      open:+k.o,high:+k.h,low:+k.l,close:+k.c
+      open:+k.o,
+      high:+k.h,
+      low:+k.l,
+      close:+k.c
     };
-    const last=candles[candles.length-1];
-    if(last&&last.time===candle.time)candles[candles.length-1]=candle;
-    else if(!last||candle.time>last.time)candles.push(candle);
-    if(candles.length>500)candles.shift();
-    renderAll();
-    if(followLatest){
-      mainChart.timeScale().scrollToRealTime();
-    }
-  };
-  ws.onopen=()=>setStatus("متصل — تحديث مباشر من Binance","ok");
-  ws.onerror=()=>setStatus("مشكلة في الاتصال المباشر","error");
-  ws.onclose=()=>{};
-}
-mainChart.timeScale().subscribeVisibleLogicalRangeChange(range=>{
-  if(!range)return;
-  const info=mainChart.timeScale().getVisibleLogicalRange();
-  if(!info)return;
-  const total=candles.length;
-  followLatest=info.to>=total-3;
-});
 
+    const last=candles[candles.length-1];
+
+    if(last&&last.time===candle.time){
+      candles[candles.length-1]=candle;
+    }else if(!last||candle.time>last.time){
+      /* لا نحذف الشموع القديمة حتى لا تتغير الحسابات التاريخية */
+      candles.push(candle);
+    }
+
+    renderAll();
+  };
+
+  ws.onopen=()=>{
+    setStatus("متصل — تحديث مباشر من Binance","ok");
+  };
+
+  ws.onerror=()=>{
+    setStatus("مشكلة في الاتصال المباشر","error");
+  };
+}
+
+/* قواعد التداول من Binance */
 async function loadExchangeRules(){
   setRulesStatus("جاري فحص شروط التداول من Binance...");
+
   try{
     const [spotRes,futRes]=await Promise.all([
       fetch("https://api.binance.com/api/v3/exchangeInfo"),
       fetch("https://fapi.binance.com/fapi/v1/exchangeInfo")
     ]);
-    if(!spotRes.ok||!futRes.ok)throw new Error("تعذر تحميل قواعد Binance");
-    const [spotData,futData]=await Promise.all([spotRes.json(),futRes.json()]);
+
+    if(!spotRes.ok||!futRes.ok){
+      throw new Error("تعذر تحميل قواعد Binance");
+    }
+
+    const [spotData,futData]=await Promise.all([
+      spotRes.json(),futRes.json()
+    ]);
+
     rules.spot={};
     rules.futures={};
 
     for(const s of spotData.symbols||[]){
       if(s.quoteAsset!=="USDT"||s.status!=="TRADING")continue;
       if(s.isSpotTradingAllowed===false)continue;
-      const f=(s.filters||[]).find(x=>x.filterType==="NOTIONAL"||x.filterType==="MIN_NOTIONAL");
-      const min=f?Number(f.minNotional):null;
-      const lot=(s.filters||[]).find(x=>x.filterType==="LOT_SIZE");
+
+      const f=(s.filters||[]).find(x=>
+        x.filterType==="NOTIONAL"||
+        x.filterType==="MIN_NOTIONAL"
+      );
+
+      const lot=(s.filters||[]).find(x=>
+        x.filterType==="LOT_SIZE"
+      );
+
+      const price=(s.filters||[]).find(x=>
+        x.filterType==="PRICE_FILTER"
+      );
+
       rules.spot[s.symbol]={
-        minNotional:min,
+        minNotional:f?Number(f.minNotional):null,
         stepSize:lot?Number(lot.stepSize):null,
-        tickSize:(s.filters||[]).find(x=>x.filterType==="PRICE_FILTER")?.tickSize
+        tickSize:price?price.tickSize:null
       };
     }
+
     for(const s of futData.symbols||[]){
       if(s.quoteAsset!=="USDT"||s.status!=="TRADING")continue;
-      const f=(s.filters||[]).find(x=>x.filterType==="MIN_NOTIONAL"||x.filterType==="NOTIONAL");
-      const min=f?(Number(f.notional||f.minNotional)):null;
-      const lot=(s.filters||[]).find(x=>x.filterType==="LOT_SIZE"||x.filterType==="MARKET_LOT_SIZE");
+
+      const f=(s.filters||[]).find(x=>
+        x.filterType==="MIN_NOTIONAL"||
+        x.filterType==="NOTIONAL"
+      );
+
+      const lot=(s.filters||[]).find(x=>
+        x.filterType==="LOT_SIZE"||
+        x.filterType==="MARKET_LOT_SIZE"
+      );
+
+      const price=(s.filters||[]).find(x=>
+        x.filterType==="PRICE_FILTER"
+      );
+
       rules.futures[s.symbol]={
-        minNotional:min,
+        minNotional:f?Number(f.notional||f.minNotional):null,
         stepSize:lot?Number(lot.stepSize):null,
-        tickSize:(s.filters||[]).find(x=>x.filterType==="PRICE_FILTER")?.tickSize
+        tickSize:price?price.tickSize:null
       };
     }
+
+    populateSymbols();
     renderCoinList();
+
     setRulesStatus("تم تحديث شروط التداول من Binance.");
   }catch(e){
     setRulesStatus("تعذر تحديث قواعد Binance: "+e.message);
     renderCoinList();
   }
 }
+
 function renderCoinList(){
   const list=$("coinList");
   const source=rules[market];
   const balance=Math.max(0,Number($("balanceInput").value)||0);
   const leverage=Math.max(1,Number($("leverageSelect").value)||1);
+
   const available=FAVORITES.filter(s=>source[s]);
   list.innerHTML="";
+
   if(!available.length){
     list.innerHTML='<div class="coin">لم يتم العثور على العملات المفضلة في هذا السوق حالياً.</div>';
     return;
   }
+
   available.forEach(sym=>{
     const r=source[sym];
     const min=r.minNotional;
     const margin=min===null?null:min/leverage;
-    const fits= min!==null && (market==="spot"?min<=balance:margin<=balance);
+
+    const fits=min!==null&&(
+      market==="spot"?min<=balance:margin<=balance
+    );
+
     const div=document.createElement("div");
     div.className="coin "+(fits?"good":"bad");
+
     let details="";
+
     if(min===null){
-      details="لم تتوفر قيمة الحد الأدنى من الفلاتر. راجعي تفاصيل الرمز في Binance.";
+      details="لم تتوفر قيمة الحد الأدنى من الفلاتر.";
     }else if(market==="spot"){
       details="الحد الأدنى التقريبي: "+fmt(min)+" USDT<br>"+
         (fits?"قد يناسب رصيدك قبل الرسوم.":"الحد الأدنى أعلى من رصيدك.")+
-        "<br>المبلغ المتاح: "+fmt(balance)+" USDT";
+        "<br>رصيدك: "+fmt(balance)+" USDT";
     }else{
       details="الحد الأدنى لقيمة العقد: "+fmt(min)+" USDT<br>"+
         "الهامش التقديري عند "+leverage+"x: "+fmt(margin)+" USDT<br>"+
         (fits?"قد يناسب رصيدك كهامش تقديري قبل الرسوم والصيانة.":"الهامش التقديري أعلى من رصيدك.")+
         "<br>قيمة العقد ليست هي الهامش.";
     }
+
     div.innerHTML="<strong>"+sym+"</strong><br>"+
       '<span class="tag '+(fits?"good":"bad")+'">'+
-      (min===null?"غير معروف":fits?"قد يناسب 5 USDT":"لا يناسب الرصيد الحالي")+
+      (min===null?"غير معروف":fits?"قد يناسب رصيدك":"لا يناسب الرصيد الحالي")+
       "</span><small>"+details+"</small>";
+
     div.addEventListener("click",()=>{
       $("symbolSelect").value=sym;
       symbol=sym;
       tickSize=Number(r.tickSize)||tickSize;
       fetchCandles();
     });
+
     list.appendChild(div);
   });
 }
+
 function populateSymbols(){
   const source=rules[market];
   const select=$("symbolSelect");
   const all=Object.keys(source).sort();
+
   const preferred=FAVORITES.filter(s=>source[s]);
   const rest=all.filter(s=>!FAVORITES.includes(s));
   const list=[...preferred,...rest];
+
   select.innerHTML="";
+
   list.forEach(s=>{
     const opt=document.createElement("option");
-    opt.value=s;opt.textContent=s;select.appendChild(opt);
+    opt.value=s;
+    opt.textContent=s;
+    select.appendChild(opt);
   });
-  if(list.includes(symbol))select.value=symbol;
-  else if(list.length){symbol=list[0];select.value=symbol}
+
+  if(list.includes(symbol)){
+    select.value=symbol;
+  }else if(list.length){
+    symbol=list[0];
+    select.value=symbol;
+  }
+
   const r=source[symbol];
   if(r)tickSize=Number(r.tickSize)||tickSize;
 }
+
+/* التحكم */
 function switchMarket(next){
   market=next;
+
   $("spotBtn").classList.toggle("active",market==="spot");
   $("futuresBtn").classList.toggle("active",market==="futures");
-  $("marketName").textContent=market==="spot"?"Spot":"Futures USDT-M";
+  $("marketName").textContent=
+    market==="spot"?"Spot":"Futures USDT-M";
+
   populateSymbols();
   renderCoinList();
   fetchCandles();
 }
+
 $("spotBtn").onclick=()=>switchMarket("spot");
 $("futuresBtn").onclick=()=>switchMarket("futures");
+
 $("symbolSelect").onchange=e=>{
   symbol=e.target.value;
   const r=rules[market][symbol];
   if(r)tickSize=Number(r.tickSize)||tickSize;
   fetchCandles();
 };
+
 $("intervalSelect").onchange=e=>{
   interval=e.target.value;
   fetchCandles();
 };
+
 $("balanceInput").oninput=renderCoinList;
 $("leverageSelect").onchange=renderCoinList;
 
-window.addEventListener("resize",()=>{
-  mainChart.applyOptions({width:$("mainChart").clientWidth});
-  rsiChart.applyOptions({width:$("rsiChart").clientWidth});
-  stochChart.applyOptions({width:$("stochChart").clientWidth});
-});
+function resizeCharts(){
+  mainChart.applyOptions({
+    width:$("mainChart").clientWidth
+  });
+  rsiChart.applyOptions({
+    width:$("rsiChart").clientWidth
+  });
+  stochChart.applyOptions({
+    width:$("stochChart").clientWidth
+  });
+}
+window.addEventListener("resize",resizeCharts);
 
+/* تشغيل الموقع */
 (async()=>{
   await loadExchangeRules();
   populateSymbols();
-  fetchCandles();
+  await fetchCandles();
+  resizeCharts();
 })();
 </script>
 </body>
